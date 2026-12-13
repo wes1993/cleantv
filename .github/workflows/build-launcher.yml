@@ -20,7 +20,9 @@ jobs:
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
       - name: Build
         working-directory: skills/android-tv-setup/launcher
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
       - name: Publish release
         run: |
           cp skills/android-tv-setup/launcher/app/build/outputs/apk/debug/app-debug.apk CleanTvLauncher.apk
