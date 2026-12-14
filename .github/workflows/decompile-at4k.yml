@@ -16,13 +16,23 @@ jobs:
         run: curl -sfL -o at4k.apk https://github.com/avadhesh18/at4k/releases/download/v1.4/app-release.apk
       - name: Decompile with jadx
         run: |
+          set +e
           curl -sfL -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
           unzip -q jadx.zip -d jadx
           chmod +x jadx/bin/jadx
-          jadx/bin/jadx -d out --no-res at4k.apk
+          {
+            echo "== java =="
+            java -version 2>&1
+            echo "== jadx version =="
+            jadx/bin/jadx --version 2>&1
+            echo "== decompile =="
+          } > debug.txt 2>&1
+          jadx/bin/jadx -d out --no-res at4k.apk >> debug.txt 2>&1
+          echo "jadx rc=$?" >> debug.txt
+          tail -40 debug.txt
       - name: Publish sources
         run: |
-          zip -qr at4k-sources.zip out
+          zip -qr at4k-sources.zip out debug.txt jadx 2>/dev/null || zip -qr at4k-sources.zip out debug.txt
           gh release create "${{ github.ref_name }}" at4k-sources.zip --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
