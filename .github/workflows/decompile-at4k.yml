@@ -1,0 +1,28 @@
+name: decompile-at4k
+on:
+  push:
+    tags: ["at4k-v*"]
+permissions:
+  contents: write
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download AT4K 1.4
+        run: curl -sfL -o at4k.apk https://github.com/avadhesh18/at4k/releases/download/v1.4/app-release.apk
+      - name: Decompile with jadx
+        run: |
+          curl -sfL -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
+          unzip -q jadx.zip -d jadx
+          chmod +x jadx/bin/jadx
+          jadx/bin/jadx -d out --no-res at4k.apk
+      - name: Publish sources
+        run: |
+          zip -qr at4k-sources.zip out
+          gh release create "${{ github.ref_name }}" at4k-sources.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
